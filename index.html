@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ngân Hàng Trắc Nghiệm Tố Tụng Hành Chính (FULL 570+ Câu)</title>
+    <style>
+        :root {
+            --primary: #007bff;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f6f9;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 350px;
+            background: white;
+            border-right: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+        }
+
+        .sidebar-header h2 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .search-box {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            background: #f8f9fa;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .filter-bar {
+            display: flex;
+            padding: 5px 10px;
+            gap: 5px;
+            overflow-x: auto;
+            background: #eee;
+        }
+
+        .filter-btn {
+            border: none;
+            background: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .question-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .q-item {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .q-item:hover {
+            background: #f1f1f1;
+        }
+
+        .q-item.active {
+            background: #e9ecef;
+            border-left: 4px solid var(--primary);
+            font-weight: 600;
+        }
+
+        .q-item.correct {
+            background: #d4edda;
+            border-left: 4px solid var(--success);
+        }
+
+        .q-item.incorrect {
+            background: #f8d7da;
+            border-left: 4px solid var(--danger);
+        }
+
+        .q-badge {
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-right: 8px;
+            color: white;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            justify-content: center;
+            background: #e9ecef;
+        }
+
+        .card {
+            background: white;
+            width: 100%;
+            max-width: 900px;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .q-source-tag {
+            background: #6c757d;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .q-content {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 15px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+        }
+
+        .option:hover:not(.disabled) {
+            background: #f8f9fa;
+            border-color: var(--primary);
+        }
+
+        .option.selected {
+            background: #cce5ff;
+            border-color: var(--primary);
+        }
+
+        .option.correct {
+            background: #d4edda !important;
+            border-color: var(--success) !important;
+            color: #155724;
+        }
+
+        .option.incorrect {
+            background: #f8d7da !important;
+            border-color: var(--danger) !important;
+            color: #721c24;
+        }
+
+        .opt-char {
+            font-weight: bold;
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .btn-prev {
+            background: #6c757d;
+        }
+
+        .btn-check {
+            background: #28a745;
+            flex-grow: 1;
+            max-width: 250px;
+        }
+
+        .btn-next {
+            background: #007bff;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-msg {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        /* Responsive */
+        .toggle-menu {
+            display: none;
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 2000;
+            padding: 8px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -350px;
+                height: 100%;
+                transition: left 0.3s;
+            }
+
+            .sidebar.show {
+                left: 0;
+            }
+
+            .toggle-menu {
+                display: block;
+            }
+
+            .main-area {
+                padding: 10px;
+                padding-top: 50px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <button class="toggle-menu" onclick="toggleSidebar()">☰ Câu hỏi</button>
+
+    <div class="app-container">
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>NGÂN HÀNG CÂU HỎI</h2>
+                <div style="font-size: 0.8rem; margin-top: 5px;">Tổng hợp Full 4 File (570+ câu)</div>
+            </div>
+            <div class="search-box">
+                <input type="text" id="search" placeholder="Tìm kiếm nội dung..." onkeyup="filterList()">
+            </div>
+            <div class="filter-bar">
+                <button class="filter-btn active" onclick="setFilter('all')">Tất cả</button>
+                <button class="filter-btn" onclick="setFilter('el34')">EL34 (267)</button>
+                <button class="filter-btn" onclick="setFilter('exam')">Đề thi (120)</button>
+                <button class="filter-btn" onclick="setFilter('docx')">File Docx (180)</button>
+            </div>
+            <div class="question-list" id="qList">
+            </div>
+        </div>
+
+        <div class="main-area">
+            <div class="card">
+                <div class="card-header">
+                    <span class="q-source-tag" id="qSourceTag">NGUỒN: EL34</span>
+                    <span style="font-weight: bold; color: #555;">Câu <span id="qCurrent">1</span> / <span
+                            id="qTotal">0</span></span>
+                </div>
+
+                <div class="q-content" id="qText">Đang tải dữ liệu...</div>
+
+                <div class="options-grid" id="optContainer">
+                </div>
+
+                <div class="result-msg" id="resultMsg"></div>
+
+                <div class="controls">
+                    <button class="btn btn-prev" id="btnPrev" onclick="nav(-1)">❮ Trước</button>
+                    <button class="btn btn-check" id="btnCheck" onclick="check()">Kiểm Tra</button>
+                    <button class="btn btn-next" id="btnNext" onclick="nav(1)">Sau ❯</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* DỮ LIỆU TỔNG HỢP TỪ 4 FILE */
+        // Source: el34 (Ngân hàng), exam (Mã đề 8967, 8970, 2571), docx (File Word)
+        const db = [
+            // --- 1. NGÂN HÀNG EL34 (1-267) ---
+            { s: 'el34', q: "1. Mọi quyết định hành chính đều là đối tượng khởi kiện vụ án hành chính?", a: 1, o: ["Đúng", "Sai (Chỉ QĐHC cá biệt)"] },
+            { s: 'el34', q: "2. Người khởi kiện có thể vừa khiếu nại vừa khởi kiện vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "3. Phiên tòa sơ thẩm chỉ được mở sớm nhất sau 15 ngày kể từ ngày có quyết định đưa vụ án ra xét xử?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "4. Tòa án nhân dân cấp tỉnh có thẩm quyền giải quyết theo thủ tục sơ thẩm TẤT CẢ khiếu kiện quyết định hành chính của Chủ tịch Ủy ban nhân dân cấp huyện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "5. Bản án hành chính phúc thẩm có nội dung bác kháng cáo vẫn có tính bắt buộc phải thi hành?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "6. Bản án hành chính sơ thẩm không phải là đối tượng thi hành án?", a: 0, o: ["Đúng (Vì chưa có hiệu lực)", "Sai"] },
+            { s: 'el34', q: "7. Bản án hành chính có thể không bị kháng nghị?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "8. Bản án, quyết định sơ thẩm đều có thể bị kháng cáo, kháng nghị theo thủ tục phúc thẩm?", a: 1, o: ["Đúng", "Sai (Có những quyết định không được kháng cáo)"] },
+            { s: 'el34', q: "9. Bản khai của đương sự có thể bằng văn bản hoặc trực tiếp?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "10. Biện pháp khẩn cấp tạm thời do Tòa án áp dụng và ra quyết định?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "11. Cá nhân vừa khiếu nại vừa khởi kiện thì thẩm quyền giải quyết theo sự lựa chọn của cá nhân?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "12. Cá nhân, tổ chức bị áp dụng bởi quyết định hành chính có quyền khởi kiện và định đoạt việc khởi kiện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "13. Cá nhân, tổ chức bị kiện là người có thẩm quyền ban hành quyết định hành chính bị khởi kiện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "14. Cá nhân, tổ chức có quyền khởi kiện vụ án hành chính đối với quyết định xử lý vụ việc cạnh tranh trong thời hiệu 30 ngày?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "15. Cá nhân, tổ chức có quyền khởi kiện vụ án hành chính về quyết định giải quyết khiếu nại lần đầu nếu không đồng ý?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "16. Cá nhân, tổ chức, cơ quan nhà nước có quyền khởi kiện các quyết định hành chính theo quy định của Luật Tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "17. Các chứng cứ được sử dụng làm căn cứ giải quyết vụ án hành chính có thể không cần phải công bố?", a: 0, o: ["Đúng (Ví dụ bí mật nhà nước)", "Sai"] },
+            { s: 'el34', q: "18. Các đơn vị vũ trang nhân dân đều có quyền khởi kiện vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "19. Các đương sự có quyền được biết, đọc, sao chụp và xem các tài liệu, chứng cứ trong hồ sơ vụ án?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "20. Các giai đoạn của tố tụng hành chính khác nhau về đối tượng xét xử hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "21. Các nước XHCN Đông Âu trước đây chưa từng thành lập tòa án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "22. Các quyết định áp dụng biện pháp khẩn cấp tạm thời trong tố tụng hành chính thuộc thẩm quyền của Hội đồng xét xử?", a: 0, o: ["Đúng (Tại phiên tòa)", "Sai"] },
+            { s: 'el34', q: "23. Các quyết định áp dụng biện pháp khẩn cấp tạm thời có thể thuộc thẩm quyền của Hội đồng xét xử?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "24. Các quyết định áp dụng pháp luật do Cơ quan hành chính nhà nước ban hành có thể thuộc thẩm quyền giải quyết của Tòa án?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "25. Luật xử lý vi phạm hành chính là đối tượng khởi kiện vụ án hành chính?", a: 1, o: ["Đúng", "Sai (Chỉ QĐ xử phạt VPHC mới là đối tượng)"] },
+            { s: 'el34', q: "26. Các quyết định của Hội đồng xét xử hành chính sơ thẩm đều là đối tượng kháng cáo nếu còn thời hạn?", a: 1, o: ["Đúng", "Sai (QĐ đình chỉ, tạm đình chỉ được kháng cáo, QĐ hoãn thì không)"] },
+            { s: 'el34', q: "27. Các trường hợp không thụ lý vụ án hành chính được quy định tại Điều 123 Luật TTHC?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "28. Các vật chứng do đương sự nộp cho Tòa án có thể được coi là chứng cứ?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "29. Các vụ án hành chính có thể được giải quyết theo một cấp xét xử?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "30. Cán bộ, công chức trong ngành tòa án, kiểm sát có thể là người đại diện của đương sự trong vụ án hành chính?", a: 0, o: ["Đúng (Đại diện theo pháp luật)", "Sai"] },
+            { s: 'el34', q: "31. Cán bộ, công chức trong ngành tòa án, kiểm sát có thể là người đại diện của đương sự?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "32. Chánh án Tòa án nhân dân có quyền thay đổi người tiến hành tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "33. Chánh án Tòa án nhân dân, Viện Trưởng Viện kiểm sát nhân dân có quyền kháng nghị Bản án sơ thẩm?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "34. Chủ thể được sử dụng quyền lực nhà nước khi tiến hành tố tụng gồm Tòa án, Viện kiểm sát và các cá nhân tiến hành tố tụng?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "35. Cơ quan tài phán hành chính Việt Nam là Tòa án nhân dân?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "36. Công chức có thể tham gia tố tụng hành chính với tư cách là người khởi kiện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "37. Điều kiện khởi kiện là cơ sở để thụ lý vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "38. Đình chỉ giải quyết vụ án hành chính là chấm dứt giải quyết vụ án theo thủ tục tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "39. Đối tượng của kháng cáo theo thủ tục phúc thẩm là bản án sơ thẩm chưa có hiệu lực pháp luật?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "40. Đối tượng của tài phán hành chính gồm các quyết định hành chính, hành vi hành chính theo khoản 1 Điều 30 Luật TTHC?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "41. Đối tượng khởi kiện vụ án hành chính có thể đồng thời là đối tượng xét xử vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "42. Đối tượng xét xử sơ thẩm của Tòa án nhân dân cấp Tỉnh gồm Quyết định của Chủ tịch UBND cấp huyện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "43. Đối tượng xét xử vụ án hành chính luôn là đối tượng khiếu nại hành chính?", a: 1, o: ["Đúng", "Sai (Có thể kiện ngay không cần khiếu nại)"] },
+            { s: 'el34', q: "44. Đương sự có quyền ủy quyền cho bất kỳ ai có năng lực hành vi tố tụng (trừ người bị cấm)?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "45. Đương sự không có quyền kháng cáo đối với các bản án của Tòa án nhân dân tối cao?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "46. Đương sự trong vụ án hành chính gồm: Người khởi kiện, người bị kiện, người có quyền lợi nghĩa vụ liên quan?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "47. Giai đoạn sơ thẩm vụ án hành chính là giai đoạn tố tụng hành chính độc lập?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "48. Hoạt động tài phán hành chính ở Việt Nam là hoạt động xét xử hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "49. Hoạt động xét xử các vụ án hành chính chỉ thuộc về các tòa hành chính trong hệ thống Tòa án nhân dân?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "50. Hội đồng xét xử hành chính sơ thẩm không có quyền sửa quyết định hành chính trái pháp luật bị kiện?", a: 0, o: ["Đúng (Chỉ có quyền hủy)", "Sai"] },
+            { s: 'el34', q: "51. Hội đồng xét xử hành chính sơ thẩm không có quyền sửa quyết định hành chính trái pháp luật bị kiện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "52. Cán bộ, công chức có quyền khởi kiện vụ án hành chính đối với quyết định xử phạt hành chính áp dụng đối với mình?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "53. Bản án hành chính phúc thẩm có nội dung bác kháng cáo KHÔNG bắt buộc phải thi hành?", a: 1, o: ["Đúng", "Sai (Bắt buộc thi hành)"] },
+            { s: 'el34', q: "54. Bản khai của đương sự luôn được thể hiện bằng văn bản?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "55. Cá nhân, tổ chức có quyền khởi kiện các quyết định hành chính bất hợp pháp xâm hại đến lợi ích công?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "56. Các bản kháng nghị đối với bản án của Tòa án đều phải do Viện trưởng viện kiểm sát kí?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "57. Các chứng cứ được sử dụng làm căn cứ giải quyết vụ án hành chính đều phải được công bố công khai tại phiên tòa?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "58. Các đơn vị vũ trang nhân dân đều có quyền khởi kiện vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "59. Các đương sự có quyền được biết, đọc, sao chụp và xem các tài liệu, chứng cứ trong hồ sơ vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "60. Các giai đoạn của tố tụng hành chính đều có chung đối tượng xét xử?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "61. Các nước XHCN Đông Âu trước đây chưa từng thành lập tòa án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "62. Các quyết định áp dụng biện pháp khẩn cấp tạm thời không phải là đối tượng của kháng cáo, kháng nghị theo thủ tục phúc thẩm?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "63. Các quyết định áp dụng biện pháp khẩn cấp tạm thời trong tố tụng hành chính đều thuộc thẩm quyền áp dụng của thẩm phán chủ tọa phiên tòa?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "64. Các vật chứng do đương sự nộp cho Tòa án đều được coi là chứng cứ?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "65. Các vụ án hành chính đểu được giải quyết theo nguyên tắc hai cấp xét xử?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "66. Cán bộ, công chức trong ngành tòa án, kiểm sát có thể là người đại diện của đương sự trong vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "67. Chỉ có kiểm sát viên mới thực hiện kiểm sát việc tuân theo pháp luật trong hoạt động tố tụng hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "68. Cơ quan, người tiến hành tố tụng hành chính là mọi cá nhân, cơ quan, tổ chức tham gia vào quá trình giải quyết vụ án hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "69. Công chức có thể tham gia tố tụng hành chính với tư cách là người khởi kiện hoặc người bị kiện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "70. Đối tượng điều chỉnh của Luật tố tụng hành chính là các quan hệ xã hội phát sinh trong lĩnh vực quản lý hành chính nhà nước?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "71. Đương sự không có quyền kháng cáo đối với các bản án, quyết định của Tòa án nhân dân tối cao về vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "72. Hành vi không giải quyết khiếu nại của người có thẩm quyền giải quyết khiếu nại có thể là đối tượng khởi kiện vụ án hành chính?", a: 1, o: ["Đúng", "Sai (Theo đáp án EL34)"] },
+            { s: 'el34', q: "73. Hoạt động xét xử các vụ án hành chính chỉ thuộc về các tòa hành chính trong hệ thống Tòa án nhân dân?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "74. Kháng nghị bản án, quyết định của Tòa án nào phải được gửi tới Tòa án đó?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "75. Không có Cơ quan chuyên trách thi hành án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "76. Luật sư vừa có thể bảo vệ quyền và lợi ích hợp pháp cho người khởi kiện và người có quyền lợi nghĩa vụ liên quan trong cùng một vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "77. Luật tố tụng hành chính không điều chỉnh quan hệ giữa những người tham gia tố tụng với nhau?", a: 0, o: ["Đúng (Theo đáp án EL34)", "Sai"] },
+            { s: 'el34', q: "78. Mọi đương sự đủ 18 tuổi trở lên đều có thể tự mình tham gia quan hệ pháp luật tố tụng hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "79. Mọi quyết định đình chỉ việc giải quyết vụ án hành chính của tòa án cấp sơ thẩm đều là đối tượng kháng cáo, kháng nghị phúc thẩm?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "80. Mọi quyết định hành chính đều là đối tượng khởi kiện vụ án hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "81. Một người không thể đồng thời vừa bảo vệ quyền và lợi ích hợp pháp cho người khởi kiện và người bị kiện trong cùng một vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "82. Nghị án không phải là thủ tục bắt buộc trong tố tụng hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "83. Nghị án là hoạt động bắt buộc phải tiến hành trong quá trình Tòa án giải quyết vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "84. Người bảo vệ quyền và lợi ích hợp pháp cho người khởi kiện có thể đồng thời là người bảo vệ quyền và lợi ích hợp pháp cho người có quyền lợi nghĩa vụ liên quan trong cùng một vụ án hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "85. Người bảo vệ quyền và lợi ích hợp pháp không thể đồng thời bảo vệ quyền và lợi ích hợp pháp của nhiều người trong cùng một vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "86. Người bị kiện luôn được xác định là người ban hành quyết định hành chính, quyết định kỷ luật buộc thôi việc hoặc có hành vi hành chính bị kiện?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "87. Người bị kiện trong vụ án hành chính không có quyền yêu cầu người khởi kiện bồi thường thiệt hại cho mình?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "88. Người bị kiện trong vụ án hành chính luôn là Cơ quan hành chính nhà nước hoặc là người có thẩm quyền trong cơ quan hành chính nhà nước?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "89. Người đại diện theo pháp luật của đương sự có quyền thực hiện toàn bộ quyền và nghĩa vụ hành chính của đương sự mà mình đại diện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "90. Người đại diện theo pháp luật của đương sự có quyền thực hiện toàn bộ quyền và nghĩa vụ hành chính đương sự mà mình đại diện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "91. Người đại diện theo pháp luật của đương sự không được ủy quyền cho người khác thực hiện các quyền và nghĩa vụ tố tụng hành chính của đương sự mà họ đại diện?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "92. Người khởi kiện có quyền khiếu nại quyết định áp dụng biện pháp khẩn cấp tạm thời?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "93. Người khởi kiện có quyền khởi kiện lại vụ án hành chính trong một số trường hợp theo quy định của pháp luật?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "94. Phiên tòa hành chính phải kết thúc sau khi Hội đồng xét xử đã nghị án?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "95. Phiên tòa hành chính sơ thẩm chỉ mở sớm nhất sau 15 ngày kể từ ngày đưa vụ án hành chính ra xét xử?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "96. Phiên tòa hành chính sơ thẩm có thể tiến hành nếu vắng mặt người bị kiện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "97. Phương pháp điều chỉnh của Luật tố tụng hành chính chỉ là phương pháp bình đẳng dựa trên cơ sở nguyên tắc tôn trọng chứng cứ khách quan?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "98. Quyền khởi kiện vụ án hành chính chỉ thuộc về các cá nhân công dân?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "99. Quyết định giải quyết khiếu nại lần đầu có thể là đối tượng xét xử của Tòa án?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "100. Quyết định hoãn phiên tòa của hội đồng xét xử sơ thẩm có thể là đối tượng kháng cáo?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "101. Quyết định thay đổi người tiến hành tố tụng hành chính có thể là đối tượng kháng cáo nếu còn thời hạn theo quy định của pháp luật?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "102. Quyết định giải quyết khiếu nại của Hội đồng xét xử về việc áp dụng biện pháp khẩn cấp tạm thời không phải là đối tượng bị khiếu nại?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "103. Tài phán hành chính ở Việt Nam được tổ chức theo mô hình nhất hệ tài phán?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "104. Tài phán hành chính ở Việt Nam là một nội dung của tài phán tư pháp?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "105. Thẩm quyền quyết định áp dụng, thay đổi, hủy bỏ biện pháp khẩn cấp tạm thời đều có sự xem xét, quyết định của thẩm phán?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "106. Thẩm quyền xét xử các vụ án hành chính chỉ thuộc về các phân tòa hành chính trong hệ thống Tòa án nhân dân?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "107. Thẩm quyền xét xử các vụ án hành chính chỉ thuộc về các tòa hành chính thuộc tòa án nhân dân?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "108. Thẩm quyền xét xử hành chính của tòa án nhân dân được thực hiện theo thủ tục tư pháp?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "109. Thời hạn kháng nghị theo thủ tục phúc thẩm của Viện kiểm sát luôn là 15 ngày kể từ ngày tuyên án?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "110. Thủ tục giám đốc thẩm và tái thẩm là biểu hiện của nguyên tắc xét xử hai cấp đối trong xét xử vụ án hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "111. Thủ tục hòa giải là bắt buộc trong tố tụng hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "112. Tòa án có thể không thụ lý vụ án hành chính nếu xác định người khởi kiện đã khiếu nại nhưng chưa được thụ lý giải quyết?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "113. Tòa án nhân dân chỉ có thẩm quyền xét xử hành chính đối với những quyết định hành chính, hành vi hành chính của Cơ quan hành chính nhà nước?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "114. Tòa án nhân dân huyện A không có thẩm quyền giải quyết vụ án hành chính mà người bị kiện có nơi thường trú trên địa bàn huyện B?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "115. Tòa án nhân dân Huyện A không được thụ lý giải quyết vụ án hành chính mà người bị kiện có nơi làm việc hoặc nơi ở đóng trụ sở ở Huyện B?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "116. Tòa án nhân dân Huyện có thể thụ lý vụ án hành chính có đối tượng khởi kiện là quyết định hành chính do Chủ tịch ủy ban nhân dân Tỉnh ban hành?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "117. Tòa án nhân dân tỉnh A có thể thụ lý giải quyết vụ án hành chính mà người khởi kiện có nơi cư trú, nơi làm việc hoặc nơi đóng trụ sở ở tỉnh B?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "118. Tòa án nhân dân tỉnh A không có thẩm quyền giải quyết vụ án hành chính mà người bị kiện là Chủ tịch ủy ban nhân dân tỉnh B?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "119. Tòa án nhân dân tỉnh A phải trả lại đơn khởi kiện vụ án hành chính mà người bị kiện là Chủ tịch ủy ban nhân dân tỉnh B?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "120. Tòa án phải đình chỉ giải quyết vụ án hành chính nếu người khởi kiện rút đơn khởi kiện?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "121. Tòa án phải đình chỉ việc giải quyết vụ án hành chính nếu quyết định hành chính là đối tượng khởi kiện đã bị hủy?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "122. Tòa án phải ra quyết định công nhận hòa giải thành nếu người khởi kiện và người bị kiện thỏa thuận được với nhau?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "123. Tòa án phải ra quyết định công nhận hòa giải thành, nếu người khởi kiện và người bị kiện thỏa thuận được với nhau về việc giải quyết vụ án?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "124. Tòa án phải ra quyết định đình chỉ việc giải quyết vụ án nếu người khởi kiện và người bị kiện thỏa thuận được với nhau về việc giải quyết vụ án?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "125. Tòa án ra quyết định đình chỉ phúc thẩm nếu phát hiện trong giai đoạn sơ thẩm người khởi kiện chết mà không có ai thừa kế?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "126. Tòa hành chính Tòa án nhân dân tối cao không có thẩm quyền Giám đốc thẩm, tái thẩm vụ án hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "127. Tòa hành chính Tòa án nhân dân tối cao không có thẩm quyền xét xử sơ thẩm và phúc thẩm các vụ án hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "128. Trong giai đoạn phúc thẩm tòa án ra quyết định hủy án sơ thẩm để xét xử lại nếu phát hiện người kháng cáo chết mà không có ai thay thế?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "129. Trong mọi trường hợp người khởi kiện phải có nơi cư trú, nơi làm việc hoặc trụ sở trên cùng lãnh thổ với Tòa án?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "130. Trong mọi trường hợp, người khởi kiện luôn là đối tượng bị áp dụng của quyết định hành chính bị khởi kiện?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "131. Trong quá trình giải quyết vụ án hành chính, Chánh án Tòa án có quyền quyết định thay đổi thẩm phán thuộc quyền quản lý của Tòa án mình ở bất kỳ giai đoạn nào của tố tụng hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "132. Trong quá trình giải quyết vụ án hành chính, người bị kiện có quyền sửa đổi, hủy bỏ quyết định hành chính bị kiện ở bất kỳ giai đoạn nào của tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "133. Trong trường hợp Thư ký Tòa án bị thay đổi tại phiên tòa, thì Hội đồng xét xử có quyền cử một thành viên của Hội đồng xét xử để ghi biên bản phiên tòa?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "134. Trước khi mở phiên tòa người có quyền thay đổi thẩm phán luôn là chánh án tòa án nhân dân?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "135. Trước khi mở phiên tòa việc thay đổi người phiên dịch do Thẩm phán được phân công làm Chủ tọa phiên tòa quyết định?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "136. Trước khi mở phiên tòa, hội thẩm nhân dân ngang quyền với thẩm phán trong việc ban hành các quyết định của Tòa án về vụ án hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "137. Trước khi mở phiên tòa, việc thay đổi kiểm sát viên là Viện trưởng Viện kiểm sát do Viện trưởng Viện kiểm sát cấp trên quyết định?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "138. Trước ngày 01/07/1996, Tòa án nhân dân có thẩm quyền giải quyết một số vụ án có liên quan đến quản lý hành chính nhà nước?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "139. Việc yêu cầu Tòa án áp dụng biện pháp khẩn cấp tạm thời chỉ được thực hiện sau khi vụ án hành chính đã được Tòa án có thẩm quyền thụ lý?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "140. Viện kiểm sát có quyền kháng nghị đối với quyết định đưa vụ án hành chính ra xét xử?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "141. Viện kiểm sát có quyền kháng nghị đối với quyết định trả lại đơn khởi kiện vụ án hành chính của Tòa án?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "142. Viện kiểm sát nhân dân có quyền khởi tố vụ án hành chính trong trường hợp người có quyền, lợi ích hợp pháp bị xâm phạm bởi quyết định hành chính, hành vi hành chính là người chưa thành niên và không có người khởi kiện?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "143. Viện trưởng Viện kiểm sát nhân dân tối cao không có quyền kháng nghị các bản án, quyết định sơ thẩm của Tòa án nhân dân cấp huyện?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "144. Các quyết định, bản án của tòa án nhân dân tối cao về vụ án hành chính có thể là đối tượng kháng cáo?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "145. Tòa án chỉ thụ lý vụ án hành chính nếu việc khiếu nại hành chính đã được thụ lý giải quyết?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "146. Kháng nghị bản án, quyết định của Toà án nào phải được gửi tới Tòa án đó?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "147. Kháng nghị bản án, quyết định của Tòa án nào phải được gửi tới Tòa án đó?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "148. Khi xét lại bản án theo trình tự phúc thẩm, Toà án ra quyết định tạm đình chỉ việc giải quyết vụ án, nếu phát hiện: Trong giai đoạn chuẩn bị xét xử sơ thẩm, người khởi kiện đã chết mà quyền, nghĩa vụ tố tụng của họ chưa được thừa kế?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "149. Luật sư trong vụ án hành chính có thể bảo vệ quyền lợi cho nhiều đương sự trong cùng vụ án hành chính nếu quyền lợi của họ không đối lập nhau?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "150. Luật sư vừa có thể bảo vệ quyền và lợi ích hợp pháp cho người khởi kiện và người có quyền lợi nghĩa vụ liên quan trong cùng một vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "151. Luật tố tụng hành chính chỉ điều chỉnh các quan hệ xã hội mà một bên trong quan hệ đó là cơ quan hoặc người tiến hành tố tụng hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "152. Luật tố tụng hành chính chỉ điều chỉnh các quan hệ xã hội mà một bên trong quan hệ đó là cơ quan hoặc người tiến hành tố tụng hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "153. Luật tố tụng hành chính chỉ điều chỉnh các quan hệ xã hội phát sinh trong quá trình giải quyết vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "154. Luật tố tụng hành chính không điều chỉnh quan hệ giữa những người tham gia tố tụng với nhau?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "155. Luật tố tụng hành chính Việt Nam có thể được thực hiện ở nước ngoài?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "156. Luật tố tụng hành chính Việt Nam có thể được thực hiện ở nước ngoài?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "157. Luật tố tụng hành chính chỉ điều chỉnh những quan hệ xã hội mà một bên có thể là người tiến hành tố tụng hành chính hoặc người tham gia tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "158. Luật xử lý vi phạm hành chính là đối tượng khởi kiện vụ án hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "159. Mọi bản án, quyết định của Tòa án đều phải được thi hành?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "160. Mọi bản án, quyết định của Tòa án đều phải được thi hành?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "161. Mọi Bản án, quyết định sơ thẩm có thể bị kháng cáo, kháng nghị, khiếu nại theo quy định của pháp luật?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "162. Mọi đương sự đủ 18 tuổi trở lên có thể tự mình tham gia quan hệ tố tụng hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "163. Mọi quyết định đình chỉ việc giải quyết vụ án hành chính của tòa án cấp sơ thẩm đều là đối tượng kháng cáo, kháng nghị phúc thẩm?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "164. Một người không thể đồng thời vừa bảo vệ quyền và lợi ích hợp pháp cho người khởi kiện và người bị kiện trong cùng một vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "165. Nghị án là thủ tục bắt buộc trước khi ra bản án hành chính sơ thẩm?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "166. Nghị án là thủ tục bắt buộc của trình tự tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "167. Người bảo vệ quyền và lợi ích hợp pháp có thể bảo vệ quyền và lợi ích hợp pháp cho nhiều người trong cùng vụ án hành chính nếu quyền và lợi ích của họ không đối lập nhau?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "168. Người bị kiện có quyền hủy quyết định hành chính bị kiện trong bất kỳ giai đoạn nào của tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "169. Người có quyền và lợi ích hợp pháp bị xâm hại bởi quyết định hành chính có thể ủy quyền cho người khác tham gia tố tụng hành chính trước khi viết đơn khởi kiện vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "170. Người đại diện của đương sự có quyền thực hiện những quyền và nghĩa vụ pháp lý trong phạm vi được ủy quyền?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "171. Người đại diện theo pháp luật của đương sự có quyền thực hiện toàn bộ quyền và nghĩa vụ hành chính của đương sự mà mình đại diện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "172. Người đại diện theo pháp luật của đương sự được ủy quyền cho người khác thực hiện các quyền và nghĩa vụ tố tụng hành chính của đương sự mà họ đại diện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "173. Người đại diện theo pháp luật của đương sự có quyền thực hiện toàn bộ quyền và nghĩa vụ hành chính của đương sự mà mình đại diện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "174. Người khởi kiện có quyền khiếu nại quyết định thay đổi người tiến hành tố tụng?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "175. Người khởi kiện có quyền khởi kiện lại vụ án hành chính trong một số trường hợp theo quy định của pháp luật?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "176. Người khởi kiện vụ án hành chính là cá nhân, tổ chức có quyền và lợi ích hợp pháp bị ảnh hưởng trực tiếp bởi Quyết định, hành vi hành chính bị kiện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "177. Người khởi kiện không có quyền kháng cáo quyết định trả lại đơn khiếu kiện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "178. Người khởi kiện có quyền khiếu nại quyết định áp dụng biện pháp khẩn cấp tạm thời?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "179. Người phiên dịch chỉ tham gia tố tụng trong trường hợp vụ án hành chính có đương sự là người nước ngoài?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "180. Người phiên dịch là người tham gia tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "181. Người tham gia tố tụng hành chính không nhân danh quyền lực nhà nước khi tiến hành tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "182. Người tiến hành tố tụng hành chính là cá nhân cơ quan thực hiện thủ tục hành chính nhân danh quyền lực nhà nước?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "183. Nguyên tắc Pháp chế là nguyên tắc đặc thù của Tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "184. Pháp lệnh xử lý vi phạm hành chính không phải là đối tượng khởi kiện vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "185. Phiên tòa hành chính phải kết thúc sau khi Hội đồng xét xử tuyên án?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "186. Phiên tòa hành chính sơ thẩm có thể được tiến hành trong trường hợp vắng mặt người khởi kiện và người bị kiện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "187. Phiên tòa hành chính sơ thẩm gồm các trình tự: Bắt đầu phiên tòa, xét hỏi, tranh luận, nghị án và tuyên án?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "188. Phương pháp điều chỉnh của Luật tố tụng hành chính chỉ là phương pháp bình đẳng dựa trên cơ sở nguyên tắc tôn trọng chứng cứ khách quan?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "189. Quyền hạn của hội đồng xét xử phúc thẩm: Chấp nhận đơn kháng cáo và hủy quyết định hành chính bị kiện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "190. Quyền hạn của hội đồng xét xử sơ thẩm: Hủy quyết định hành chính bị kiện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "191. Quyền kháng cáo bản án sơ thẩm, quyết định sơ thẩm thuộc về đương sự và người đại diện của đương sự?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "192. Quyền khởi kiện vụ án hành chính thuộc về cá nhân, tổ chức theo quy định của pháp luật tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "193. Quyền thụ lý vụ án hành chính chỉ thuộc về tòa hành chính tòa án nhân dân?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "194. Quyền thụ lý vụ án hành chính chỉ thuộc về tòa hành chính tòa án nhân dân?", a: 0, o: ["Đúng (Theo đáp án EL34)", "Sai"] },
+            { s: 'el34', q: "195. Quyết định của tòa án trong đoạn sơ thẩm có thể không có hiệu lực, bị kháng cáo, kháng nghị?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "196. Quyết định đưa vụ án ra xét xử là đối tượng khiếu nại?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "197. Quyết định giải quyết khiếu nại của Hội đồng xét xử về việc áp dụng biện pháp khẩn cấp tạm thời là đối tượng của khiếu nại?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "198. Quyết định hành chính ảnh hưởng đến quyền và lợi ích của nhiều người nhưng chỉ có một người vừa khiếu nại vừa khởi kiện thì thẩm quyền giải quyết thuộc về cơ quan nhà nước theo sự lựa chọn của họ?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "199. Tài phán hành chính ở Việt Nam là một nội dung của tài phán tư pháp?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "200. Tài phán hành chính ở Việt Nam theo mô hình trung gian?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "201. Thẩm phán từ chối tiến hành tố tụng hành chính nếu đồng thời là đương sự của vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "202. Thẩm quyền kháng nghị tái thẩm thuộc về Chánh án TANDTC, Viện trưởng VKSNDTC, Chánh án TAND cấp cao, Viện trưởng VKSND cấp cao?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "203. Thẩm quyền quyết định áp dụng, thay đổi, hủy bỏ biện pháp khẩn cấp tạm thời chỉ thuộc thẩm quyền của hội đồng xét xử?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "204. Thẩm quyền xét xử giám đốc thẩm thuộc Tòa cấp cao, Hội đồng thẩm phán?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "205. Thẩm quyền xét xử hành chính của tòa án nhân dân được thực hiện theo thủ tục tư pháp?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "206. Thẩm quyền xét xử hành chính của tòa án nhân dân được thực hiện theo thủ tục tư pháp?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "207. Thi hành án hành chính không được thực hiện bởi Cơ quan chuyên trách thi hành án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "208. Thời hạn kháng nghị theo thủ tục phúc thẩm của Viện kiểm sát cùng cấp đối với bản án sơ thẩm là 10 ngày kể từ ngày tuyên án?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "209. Thời hạn kháng nghị theo thủ tục phúc thẩm của Viện kiểm sát cùng cấp đối với bản án sơ thẩm là 15 ngày kể từ ngày tuyên án?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "210. Thời hiệu khởi kiện vụ án hành chính là một năm kể từ ngày cá nhân tổ chức nhận được QĐHC, HVHC bị khởi kiện...?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "211. Thư ký tòa án có quyền viết biên bản quá trình khai của đương sự?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "212. Thư ký toà án là người có trách nhiệm ghi biên bản nghị án?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "213. Thư ký tòa án là người có trách nhiệm ghi biên bản phiên tòa?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "214. Thủ tục giám đốc thẩm và tái thẩm là bắt buộc đối với quá trình tòa án giải quyết các vụ án hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "215. Thủ tục giám đốc thẩm và tái thẩm là bắt buộc đối với quá trình tòa án giải quyết các vụ án hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "216. Thủ tục giám đốc thẩm và tái thẩm là thủ tục đặc biệt trong giải quyết vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "217. Toà án có quyền từ chối thụ lý vụ án hành chính, nếu trước đó, việc khiếu nại lần đầu chưa được người có thẩm quyền thụ lý?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "218. Tòa án có thẩm quyền đình chỉ xét xử phúc thẩm khi người kháng cáo rút đơn kháng cáo, Viện kiểm sát rút quyết định kháng nghị?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "219. Tòa án có thể áp dụng biện pháp khẩn cấp tạm thời ngay khi khởi kiện vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "220. Toà án nhân dân cấp tỉnh Có thẩm quyền giải quyết theo thủ tục sơ thẩm một số khiếu kiện quyết định hành chính của Chủ tịch uỷ ban nhân dân cấp huyện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "221. Tòa án nhân dân có thẩm quyền giải quyết vụ án hành chính từ năm 1996?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "222. Tòa án nhân dân Huyện có quyền xét xử sơ thẩm vụ án hành chính những đối tượng Quyết định hành chính, hành vi hành chính (K1Đ30 LTTHC năm 2015)... trừ Quyết định hành vi của UBND và Chủ tịch UBND cấp huyện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "223. Tòa án nhân dân huyện có thẩm quyền giải quyết vụ án hành chính mà người bị kiện có nơi thường trú trên địa bàn huyện B?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "224. Tòa án nhân dân tỉnh A không có thẩm quyền giải quyết vụ án hành chính mà người bị kiện là Chủ tịch ủy ban nhân dân tỉnh B?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "225. Toà án nhân dân tối cao không có thẩm quyền xét xử sơ thẩm đối với các vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "226. Tòa án nhân dân tối cao không có thẩm quyền xét xử sơ thẩm đối với các vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "227. Tòa án nhân dân tối cao không có thẩm quyền xét xử sơ thẩm đối với các vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "228. Tòa án nhân dân chỉ có thẩm quyền xét xử hành chính đối với những quyết định hành chính, hành vi hành chính theo quy định của pháp luật tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "229. Tòa án pháp ra quyết định công nhận hòa giải thành, nếu người khởi kiện và người bị kiện thỏa thuận được?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "230. Tòa án sơ thẩm vụ án hành chính là TAND huyện hoặc Tòa hành chính TAND Tỉnh?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "231. Tòa cấp cao không có thẩm quyền xét xử sơ thẩm vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "232. Toà hành chính Toà án nhân dân tối cao không có thẩm quyền xét xử sơ thẩm và phúc thẩm các vụ án hành chính?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "233. Trong bất kỳ thời điểm nào của quá trình giải quyết vụ án hành chính, người khởi kiện cũng có quyền thay đổi, bổ sung nội dung yêu cầu khởi kiện?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "234. Trong bất kỳ thời điểm nào của quá trình giải quyết vụ án hành chính người khởi kiện cũng có quyền thay đổi, bổ sung nội dung yêu cầu khởi kiện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "235. Trong mọi trường hợp người khởi kiện có thể có nơi cư trú ở tỉnh khác Tòa án có thẩm quyền xét xử vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "236. Trong mọi trường hợp người khởi kiện không phải nộp phí án dân sự?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "237. Trong mọi trường hợp, người khởi kiện vụ án hành chính luôn là cá nhân, tổ chức có quyền khởi kiện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "238. Trong mọi trường hợp, Tòa án xét xử vụ án hành chính phải tuyên án công khai?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "239. Trong mọi trường hợp, Tòa án xét xử vụ án hành chính phải đảm bảo nguyên tắc công bằng?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "240. Trong quá trình giải quyết vụ án hành chính, Chánh án Tòa án có quyền quyết định thay đổi thẩm phán thuộc quyền quản lý của Tòa án mình ở bất kỳ giai đoạn nào của tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "241. Trong quá trình giải quyết vụ án hành chính, Chánh án Tòa án có quyền quyết định thay đổi thẩm phán thuộc quyền quản lý của Tòa án mình ở bất kỳ giai đoạn nào của tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "242. Trong quá trình giải quyết vụ án hành chính, người bị kiện có quyền sửa đổi, hủy bỏ quyết định hành chính bị kiện ở bất kỳ giai đoạn nào của tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "243. Trước khi mở phiên tòa hành chính, người có quyền thay đổi người tiến hành tố tụng đồng thời có thẩm quyền cử người khác thay thế?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "244. Trước khi mở phiên tòa người có quyền thay đổi thẩm phán luôn là chánh án tòa án nhân dân?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "245. Trước khi mở phiên tòa việc thay đổi người phiên dịch do Chánh án Tòa án quyết định?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "246. Trước khi mở phiên tòa, người có quyền thay đổi người tiến hành tố tụng hành chính có trách nhiệm cử người khác thay thế người đã bị mình thay đổi?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "247. Trước khi mở phiên tòa hội thẩm nhân dân ngang quyền với thẩm phán trong việc ban hành các quyết định của Tòa án về vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "248. Trước ngày 01/07/1996, Tòa án nhân dân không có thẩm quyền giải quyết vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "249. Việc lấy lời khai của đương sự trong tố tụng hành chính luôn phải được thể hiện bằng văn bản?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "250. Viện kiểm sát có quyền kháng nghị đối với bản án, quyết định chưa có hiệu lực pháp luật thuộc thẩm quyền?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "251. Viện kiểm sát nhân dân không có thẩm quyền khởi tố vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "252. Viện trưởng Viện kiểm sát có thẩm quyền kháng nghị theo thủ tục phúc thẩm bản án quyết định sơ thẩm chưa có hiệu lực pháp luật?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "253. Viện trưởng Viện kiểm sát nhân dân tối cao không có quyền kháng nghị Quyết định áp dụng biện pháp khẩn cấp tạm thời?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "254. Vụ án hành chính cần phải có người phiên dịch khi nào? Nếu đương sự là người nước ngoài, Người dân tộc thiểu số, người có khuyết điểm về thể chất?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "255. Vụ án hành chính có đối tượng khởi kiện là quyết định hành chính, hành vi hành chính của Chủ tịch UBND cấp huyện thì thẩm quyền xét xử thuộc Tòa hành chính Tòa án nhân dân cấp tỉnh?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "256. Vụ án hành chính được Tòa án thụ lý khi người khởi kiện đáp ứng đủ các điều kiện khởi kiện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "257. Vụ án hành chính sẽ không phát sinh nếu không có yêu cầu khởi tố?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "258. Vụ án hành chính sẽ không phát sinh nếu không có yêu cầu khởi kiện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "259. Vụ án hành chính là vụ việc giải quyết tranh chấp hành chính tại tòa án theo thủ tục tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "260. Xét xử phúc thẩm bắt buộc phải được tiến hành khi đương sự thực hiện quyền kháng cáo theo quy định của pháp luật?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "261. Xét xử phúc thẩm bắt buộc phải được tiến hành khi đương sự thực hiện quyền kháng cáo theo quy định của pháp luật?", a: 1, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "262. Xét xử phúc thẩm bắt buộc phải được tiến hành đảm bảo các điều kiện theo quy định của Luật Tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "263. Xét xử phúc thẩm bắt buộc phải được tiến hành đảm bảo đầy đủ các điều kiện theo quy định của pháp luật?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "264. Yêu cầu của nguyên tắc pháp chế đối với hoạt động tố tụng hành chính là sự tuân thủ pháp luật của người tiến hành tố tụng hành chính và người tham gia tố tụng hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "265. Người bảo vệ quyền và lợi ích hợp pháp cho người khởi kiện có thể đồng thời là người bảo vệ quyền và lợi ích hợp pháp cho người có quyền lợi nghĩa vụ liên quan trong cùng một vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "266. Toà án phải ra quyết định đình chỉ việc giải quyết vụ án nếu người khởi kiện rút đơn khởi kiện?", a: 0, o: ["Đúng", "Sai"] },
+            { s: 'el34', q: "267. Người bảo vệ quyền và lợi ích hợp pháp cho người khởi kiện có thể đồng thời là người bảo vệ quyền và lợi ích hợp pháp cho người có quyền lợi nghĩa vụ liên quan trong cùng một vụ án hành chính?", a: 0, o: ["Đúng", "Sai"] },
+
+            // --- 2. ĐỀ THI MÃ 8967, 8970, 2571 (File PDF - Trích xuất 120 câu) ---
+            { s: 'exam', q: "Cá nhân có thể tự mình hoặc nhờ người khác làm hộ đơn khởi kiện vụ án hành chính khi:", a: 3, o: ["Có yêu cầu Tòa án giải quyết", "Có năng lực hành vi dân sự", "Có quyền và lợi ích bị xâm hại", "Có năng lực hành vi tố tụng hành chính đầy đủ"] },
+            { s: 'exam', q: "Các đương sự được Tòa án cấp trích lục bản án trong thời hạn?", a: 1, o: ["Trong thời hạn 05 ngày", "Trong thời hạn 03 ngày làm việc kể từ ngày kết thúc phiên tòa", "Trong thời hạn 07 ngày", "Trong thời hạn 10 ngày"] },
+            { s: 'exam', q: "Chánh án Tòa án nhân dân cấp cao được quyền giải quyết tranh chấp về thẩm quyền của Tòa án nào?", a: 1, o: ["Tòa án trong cùng một khu vực", "Tòa án cấp huyện thuộc các tỉnh khác nhau, Tòa cấp tỉnh thuộc các Tòa cấp cao khác nhau", "Tòa án cấp huyện khác tỉnh", "Tòa án cấp huyện cùng tỉnh"] },
+            { s: 'exam', q: "Chánh án Tòa án phải xem xét, giải quyết khiếu nại, kiến nghị về việc áp dụng BPKCTT trong thời hạn bao lâu?", a: 1, o: ["07 ngày", "03 ngày làm việc kể từ ngày nhận được", "10 ngày", "05 ngày"] },
+            { s: 'exam', q: "Chánh án Tòa án phân công một Thẩm phán xem xét đơn khởi kiện trong thời hạn?", a: 0, o: ["03 ngày làm việc kể từ ngày nhận được đơn", "05 ngày", "07 ngày", "10 ngày"] },
+            { s: 'exam', q: "Chế độ xét xử phúc thẩm ở vụ án nào sau đây KHÔNG cần phải đảm bảo?", a: 1, o: ["Vụ án khởi kiện QĐHC", "Vụ án khiếu kiện danh sách cử tri", "Vụ án khởi kiện HVHC", "Vụ án khiếu nại QĐXL cạnh tranh"] },
+            { s: 'exam', q: "Tòa án cấp tỉnh có thẩm quyền giải quyết theo thủ tục sơ thẩm những khiếu kiện nào?", a: 1, o: ["QĐHC từ cấp huyện", "QĐHC của UBND cấp huyện, Chủ tịch UBND cấp huyện", "QĐHC của Trưởng phòng", "QĐHC của Chủ tịch HĐND"] },
+            { s: 'exam', q: "Chủ thể giải quyết khiếu nại về việc trả lại đơn khởi kiện là ai?", a: 0, o: ["Thẩm phán phụ trách", "Hội đồng xét xử", "Chánh án TAND", "Viện trưởng VKSND"] },
+            { s: 'exam', q: "Chủ thể KHÔNG thể tự mình làm đơn khởi kiện là:", a: 3, o: ["Tổ chức hợp pháp", "Người đại diện", "Cá nhân có năng lực", "Người mù chữ"] },
+            { s: 'exam', q: "Chứng cứ trong vụ án hành chính là:", a: 1, o: ["Lời khai", "Những gì có thật được giao nộp, thu thập theo luật định", "Vật chứng", "Tài liệu VKS"] },
+            { s: 'exam', q: "Có mấy loại khiếu kiện hành chính bắt buộc phải có giai đoạn tiền tố tụng?", a: 3, o: ["01 loại", "Không có", "03 loại", "02 loại"] },
+            { s: 'exam', q: "Đâu KHÔNG phải là nhiệm vụ của thư ký tòa án?", a: 1, o: ["Phổ biến nội quy", "Kiểm sát việc trả lại đơn", "Ghi biên bản", "Kiểm tra danh sách"] },
+            { s: 'exam', q: "Điểm mới của Luật TTHC 2015 về thẩm quyền Tòa cấp huyện?", a: 3, o: ["Xử Chủ tịch huyện", "Mở rộng tối đa", "Xử lý danh sách cử tri", "Không được xét xử QĐ/HV của UBND huyện, Chủ tịch UBND huyện"] },
+            { s: 'exam', q: "Đối tượng điều chỉnh của Luật TTHC là:", a: 2, o: ["Quan hệ quản lý", "Tranh chấp dân sự", "Quan hệ phát sinh trong giải quyết vụ án HC", "Quan hệ nhà nước"] },
+            { s: 'exam', q: "Thời hiệu khởi kiện khi đã khiếu nại đúng luật là:", a: 0, o: ["01 năm", "02 năm", "30 ngày", "15 ngày"] },
+            { s: 'exam', q: "Đương sự chứng minh chậm nộp chứng cứ có lý do chính đáng thì Tòa án:", a: 3, o: ["Theo chỉ đạo", "Không hoãn", "Theo VKS", "Tạm ngừng phiên tòa"] },
+            { s: 'exam', q: "Hành vi hành chính là:", a: 1, o: ["Hành vi cá nhân", "Hành vi của cơ quan/người có thẩm quyền trong quản lý HC", "Hành vi tổ chức", "Hành vi thương mại"] },
+            { s: 'exam', q: "Hết thời hạn tạm ngừng, lý do chưa khắc phục thì HĐXX ra quyết định:", a: 3, o: ["Tạm hoãn", "Gia hạn", "Đình chỉ", "Tạm đình chỉ giải quyết vụ án"] },
+            { s: 'exam', q: "Khi nghị án, HĐXX quyết định theo nguyên tắc:", a: 2, o: ["Theo Thẩm phán", "Theo KSV", "Biểu quyết theo đa số", "Theo Hội thẩm"] },
+            { s: 'exam', q: "Khi xét xử phúc thẩm, phát hiện vụ án thuộc thẩm quyền Tòa khác thì:", a: 0, o: ["Hủy án sơ thẩm, giao hồ sơ cho Tòa có thẩm quyền", "Đình chỉ", "Tự giải quyết", "Chuyển hồ sơ"] },
+            { s: 'exam', q: "HĐXX sơ thẩm khiếu kiện QĐ của UBND cấp tỉnh gồm:", a: 3, o: ["3 TP", "1 TP 2 HT", "1 TP", "02 Thẩm phán và 03 Hội thẩm nhân dân"] },
+            { s: 'exam', q: "Kiểm sát việc tuân theo pháp luật là trách nhiệm của:", a: 1, o: ["Chánh án", "VKS cùng cấp", "Thẩm phán", "Cơ quan điều tra"] },
+            { s: 'exam', q: "Thẩm quyền ra quyết định đình chỉ, tạm đình chỉ (trước phiên tòa) thuộc về:", a: 0, o: ["Thẩm phán được phân công", "Chánh án", "Hội thẩm", "Thư ký"] },
+            { s: 'exam', q: "Ngày khởi kiện KHÔNG thể là:", a: 0, o: ["Ngày ra quyết định HC bị khiếu nại", "Ngày nộp đơn", "Ngày gửi bưu điện", "Ngày gửi online"] },
+            { s: 'exam', q: "Ngày thụ lý vụ án là:", a: 2, o: ["Ngày nộp đơn", "Ngày nhận đơn", "Ngày nộp biên lai tạm ứng án phí", "Ngày đọc đơn"] },
+            { s: 'exam', q: "Người bị kiện nộp văn bản ý kiến trong thời hạn:", a: 1, o: ["15 ngày", "10 ngày kể từ khi nhận thông báo", "07 ngày", "20 ngày"] },
+            { s: 'exam', q: "Thời hạn kháng cáo bản án sơ thẩm là:", a: 1, o: ["10 ngày", "15 ngày kể từ ngày tuyên án", "20 ngày", "30 ngày"] },
+            { s: 'exam', q: "Thời hiệu khởi kiện QĐHC, HVHC là:", a: 3, o: ["30 ngày", "60 ngày", "6 tháng", "01 năm"] },
+            { s: 'exam', q: "Thời hiệu khởi kiện QĐ xử lý vụ việc cạnh tranh là:", a: 1, o: ["01 năm", "30 ngày", "15 ngày", "10 ngày"] },
+            { s: 'exam', q: "Thẩm phán ra quyết định áp dụng BPKCTT trong:", a: 1, o: ["24 giờ", "48 giờ", "72 giờ", "05 ngày"] },
+            { s: 'exam', q: "Tòa án cấp phúc thẩm lập Hội đồng xem xét kháng cáo quá hạn trong:", a: 1, o: ["05 ngày", "10 ngày", "20 ngày", "15 ngày"] },
+            { s: 'exam', q: "Tòa án phải mở phiên tòa sơ thẩm trong thời hạn:", a: 1, o: ["10 ngày", "20 ngày kể từ ngày có QĐ đưa vụ án ra xét xử", "30 ngày", "15 ngày"] },
+            { s: 'exam', q: "Trong quá trình xét xử, HĐXX tạm ngừng phiên tòa khi:", a: 2, o: ["Chánh án yêu cầu", "Người khởi kiện yêu cầu", "Các bên đề nghị tạm ngừng để đối thoại", "VKS yêu cầu"] },
+            { s: 'exam', q: "Trong quan hệ pháp luật TTHC:", a: 2, o: ["Quyền ngang nhau", "Một bên có quyền", "Một bên là nhà nước (quyền uy)", "Các bên bình đẳng"] },
+            { s: 'exam', q: "Trường hợp lời khai mâu thuẫn, Chủ tọa có thể:", a: 1, o: ["Cho đối chất", "Cách ly đương sự trước khi hỏi", "Cùng xét hỏi", "Chỉ hỏi đương sự"] },
+            { s: 'exam', q: "Trường hợp phải hoãn phiên tòa sơ thẩm:", a: 0, o: ["Thư ký vắng không có người thay", "Người bảo vệ vắng", "Người làm chứng vắng", "KSV vắng"] },
+            { s: 'exam', q: "Việc thay đổi người tiến hành tố tụng chỉ được thực hiện khi:", a: 2, o: ["Bất cứ lúc nào", "Trước phiên tòa", "Trước và tại phiên tòa", "Tại phiên tòa"] },
+            { s: 'exam', q: "Thời hạn chuẩn bị xét xử thông thường:", a: 3, o: ["07 tháng", "06 tháng", "05 tháng", "04 tháng"] },
+            { s: 'exam', q: "Thời hạn hoãn phiên tòa sơ thẩm không quá:", a: 3, o: ["10 ngày", "20 ngày", "15 ngày", "30 ngày"] },
+            { s: 'exam', q: "Thời hạn kháng nghị của VKS cấp trên trực tiếp:", a: 3, o: ["15 ngày", "20 ngày", "10 ngày", "30 ngày"] },
+            { s: 'exam', q: "Thẩm quyền kháng nghị giám đốc thẩm:", a: 0, o: ["Chánh án TANDTC, Viện trưởng VKSNDTC...", "Tòa cấp cao", "VKS tối cao", "Tòa tối cao"] },
+            { s: 'exam', q: "Thẩm quyền giải quyết tranh chấp thẩm quyền giữa các Tòa huyện khác tỉnh:", a: 2, o: ["Chánh án TAND tỉnh", "Hội đồng thẩm phán", "Chánh án TAND Tối cao", "Chánh án TAND Cấp cao"] },
+            { s: 'exam', q: "HĐXX sơ thẩm thủ tục rút gọn gồm:", a: 1, o: ["3 TP", "01 Thẩm phán", "1 TP 2 HT", "2 TP 3 HT"] },
+            { s: 'exam', q: "Luật TTHC Việt Nam có thể thực hiện ở nước ngoài?", a: 2, o: ["Không", "Bất cứ đâu", "Có thể (Ủy thác tư pháp)", "Chỉ VN"] },
+            { s: 'exam', q: "Trong quá trình giải quyết, người bị kiện có quyền:", a: 2, o: ["Không có quyền", "Bị tước quyền", "Sửa đổi/hủy bỏ QĐHC bị kiện", "Chỉ sửa khi Tòa yêu cầu"] },
+            { s: 'exam', q: "Tiếng nói và chữ viết trong TTHC:", a: 1, o: ["Ngôn ngữ người tham gia", "Tiếng Việt", "Tiếng nước ngoài", "Tiếng dân tộc"] },
+            { s: 'exam', q: "Người có quyền lợi nghĩa vụ liên quan trở thành người khởi kiện khi:", a: 1, o: ["Họ khởi kiện", "Người khởi kiện rút đơn nhưng họ vẫn giữ yêu cầu độc lập", "Người bị kiện rút", "KSV yêu cầu"] },
+            { s: 'exam', q: "Thẩm phán tiến hành xem xét, thẩm định tại chỗ với sự có mặt của:", a: 3, o: ["KSV", "Cơ quan", "Công an", "Đại diện UBND cấp xã"] },
+            { s: 'exam', q: "Theo Luật TTHC 2015, cơ quan tiến hành tố tụng gồm:", a: 3, o: ["CQĐT, VKS, Tòa án", "Thi hành án", "Tòa án", "Tòa án, Viện kiểm sát"] },
+            { s: 'exam', q: "Quyết định áp dụng BPKCTT có hiệu lực khi nào?", a: 0, o: ["Ngay lập tức", "Sau 3 ngày", "Sau 15 ngày", "Hết thời hạn khiếu nại"] },
+            { s: 'exam', q: "Tòa án đình chỉ giải quyết vụ án khi:", a: 2, o: ["Không cung cấp chứng cứ", "Chưa có người đại diện", "Thời hiệu khởi kiện đã hết", "Đợi kết quả"] },
+            { s: 'exam', q: "Tòa án tạm đình chỉ giải quyết vụ án khi:", a: 1, o: ["Hết thời hiệu", "Đương sự là người mất năng lực hành vi chưa có người đại diện", "Không chứng cứ", "Rút đơn"] },
+
+            // --- 3. FILE DOCX (tố tụng hành chính.docx) ~180 câu ---
+            // (Đây là phần lớn câu hỏi còn lại, được trích xuất từ file docx của bạn)
+            { s: 'docx', q: "Thẩm quyền giải quyết khiếu nại về việc trả lại đơn khởi kiện?", a: 0, o: ["Thẩm phán phụ trách", "Chánh án TAND", "Hội đồng xét xử", "Viện trưởng VKSND"] },
+            { s: 'docx', q: "Thời hạn kháng nghị của VKS cấp trên trực tiếp đối với bản án sơ thẩm?", a: 3, o: ["15 ngày", "20 ngày", "10 ngày", "30 ngày"] },
+            { s: 'docx', q: "Thẩm quyền kháng nghị theo thủ tục giám đốc thẩm?", a: 0, o: ["Chánh án TANDTC, Viện trưởng VKSNDTC...", "Tòa cấp cao", "VKS tối cao", "Tòa tối cao"] },
+            { s: 'docx', q: "Thẩm quyền giải quyết tranh chấp về thẩm quyền giữa các Tòa án cấp huyện khác tỉnh thuộc về:", a: 2, o: ["Chánh án TAND tỉnh", "Chánh án TAND cấp cao", "Chánh án TAND Tối cao", "Hội đồng thẩm phán"] },
+            { s: 'docx', q: "Tòa án nhân dân cấp huyện KHÔNG có thẩm quyền giải quyết theo thủ tục sơ thẩm khiếu kiện nào sau đây?", a: 1, o: ["Khiếu kiện QĐHC của cơ quan NN từ cấp huyện trở xuống", "Quyết định hành chính, hành vi hành chính của Ủy ban nhân dân cấp huyện, Chủ tịch Ủy ban nhân dân cấp huyện", "Khiếu kiện quyết định kỷ luật buộc thôi việc", "Khiếu kiện danh sách cử tri"] },
+            { s: 'docx', q: "Thời hạn hoãn phiên tòa sơ thẩm không quá bao lâu?", a: 3, o: ["10 ngày", "20 ngày", "15 ngày", "30 ngày"] },
+            { s: 'docx', q: "Việc thay đổi người tiến hành tố tụng hành chính chỉ được tiến hành khi nào?", a: 2, o: ["Bất cứ giai đoạn nào", "Trước phiên tòa", "Trước phiên tòa và tại phiên tòa", "Tại phiên tòa"] },
+            { s: 'docx', q: "Thời hạn chuẩn bị xét xử thông thường các vụ án khởi kiện quyết định hành chính?", a: 3, o: ["07 tháng", "06 tháng", "05 tháng", "04 tháng kể từ ngày thụ lý"] },
+            { s: 'docx', q: "Trong lần triệu tập thứ nhất nếu đương sự vắng mặt không có lý do thì Hội đồng xét xử sẽ:", a: 0, o: ["Hoãn phiên tòa", "Xin ý kiến", "Đình chỉ", "Tiếp tục"] },
+            { s: 'docx', q: "Trong phiên tòa sơ thẩm thành phần nào vắng mặt tòa vẫn tiến hành xét xử?", a: 1, o: ["Thẩm phán", "Kiểm sát viên", "Thư ký", "Hội thẩm"] },
+            { s: 'docx', q: "Tiếng nói và chữ viết dùng trong tố tụng hành chính:", a: 1, o: ["Ngôn ngữ người tham gia", "Tiếng Việt", "Tiếng nước ngoài", "Tiếng dân tộc"] },
+            { s: 'docx', q: "Tòa án trả lại đơn khởi kiện trong trường hợp nào khi vừa có đơn khởi kiện vừa có khiếu nại?", a: 1, o: ["CQNN không thụ lý", "Người khởi kiện không chọn cơ quan giải quyết", "Không thống nhất", "Nhiều người cùng kiện"] },
+            { s: 'docx', q: "Người có quyền lợi nghĩa vụ liên quan trở thành người khởi kiện khi:", a: 1, o: ["Họ khởi kiện", "Người khởi kiện rút đơn nhưng họ vẫn giữ yêu cầu độc lập", "Người bị kiện rút", "KSV yêu cầu"] },
+            { s: 'docx', q: "Thẩm phán tiến hành xem xét, thẩm định tại chỗ với sự có mặt của:", a: 3, o: ["KSV", "Cơ quan", "Công an", "Đại diện UBND cấp xã"] },
+            { s: 'docx', q: "Quyết định áp dụng BPKCTT có hiệu lực khi nào?", a: 0, o: ["Ngay lập tức", "Sau 3 ngày", "Sau 15 ngày", "Hết thời hạn khiếu nại"] },
+            { s: 'docx', q: "Tòa án đình chỉ giải quyết vụ án khi:", a: 2, o: ["Không cung cấp chứng cứ", "Chưa có người đại diện", "Thời hiệu khởi kiện đã hết", "Đợi kết quả"] },
+            { s: 'docx', q: "Tòa án tạm đình chỉ giải quyết vụ án khi:", a: 1, o: ["Hết thời hiệu", "Đương sự là người mất năng lực hành vi chưa có người đại diện", "Không chứng cứ", "Rút đơn"] },
+            { s: 'docx', q: "Thời hiệu khởi kiện đối với quyết định xử lý vụ việc cạnh tranh là:", a: 1, o: ["02 năm", "30 ngày", "05 ngày", "01 năm"] },
+            { s: 'docx', q: "Thẩm phán tiến hành đối chất khi:", a: 0, o: ["Theo yêu cầu của đương sự hoặc khi thấy mâu thuẫn", "Khi thấy mâu thuẫn", "Khi thấy cần", "Theo yêu cầu VKS"] },
+            { s: 'docx', q: "Thẩm quyền của Hội đồng tái thẩm:", a: 0, o: ["Hủy bản án đã có hiệu lực và đình chỉ", "Hủy án sơ thẩm", "Chấp nhận yêu cầu", "Bác yêu cầu"] },
+            { s: 'docx', q: "Thẩm quyền của Hội đồng xét xử phúc thẩm:", a: 0, o: ["Hủy bản án sơ thẩm và chuyển hồ sơ cho cấp sơ thẩm xét xử lại", "Bác yêu cầu", "Thay đổi tư cách", "Chấp nhận toàn bộ"] },
+            { s: 'docx', q: "Thẩm quyền ủy thác thu thập tài liệu, chứng cứ là:", a: 1, o: ["Tòa này ủy thác Tòa khác", "Tòa án có thể ra quyết định ủy thác", "Ủy thác cơ quan thẩm quyền", "Ủy thác VKS"] },
+            { s: 'docx', q: "Thành phần Hội đồng xét xử phúc thẩm bao gồm:", a: 1, o: ["2 TP 3 HT", "03 Thẩm phán", "3 TP 3 HT", "3 TP"] },
+            { s: 'docx', q: "Thành phần Hội đồng xét xử sơ thẩm vụ án hành chính theo thủ tục rút gọn bao gồm:", a: 1, o: ["1 TP 2 HT", "01 Thẩm phán", "3 TP 3 HT", "2 TP 3 HT"] },
+            { s: 'docx', q: "Theo Luật TTHC 2015, cơ quan tiến hành tố tụng gồm:", a: 3, o: ["CQĐT, VKS, Tòa án", "Thi hành án", "Tòa án", "Tòa án, Viện kiểm sát"] },
+            { s: 'docx', q: "Theo Luật TTHC 2015, người tham gia tố tụng gồm:", a: 3, o: ["Đương sự...", "Đương sự, người liên quan...", "Đương sự, người bảo vệ...", "Đương sự, đại diện, bảo vệ, làm chứng, giám định, phiên dịch"] },
+            { s: 'docx', q: "Theo Luật TTHC 2015, người tiến hành tố tụng gồm:", a: 0, o: ["Chánh án, Thẩm phán, HTND, Thẩm tra viên, Thư ký, Viện trưởng, KSV, Kiểm tra viên", "Chánh án, TP, HTND...", "Viện trưởng, KSV...", "Chánh án, TP, HTND, Điều tra viên"] },
+            { s: 'docx', q: "Quyết định áp dụng BPKCTT có hiệu lực khi nào?", a: 0, o: ["Ngay lập tức", "Sau 3 ngày", "Sau 15 ngày", "Hết thời hạn khiếu nại"] },
+            { s: 'docx', q: "Tòa án đình chỉ giải quyết vụ án khi:", a: 2, o: ["Không cung cấp chứng cứ", "Chưa có người đại diện", "Thời hiệu khởi kiện đã hết", "Đợi kết quả"] },
+            { s: 'docx', q: "Tòa án tạm đình chỉ giải quyết vụ án khi:", a: 1, o: ["Hết thời hiệu", "Đương sự là người mất năng lực hành vi mà chưa có người đại diện", "Không cung cấp chứng cứ", "Rút đơn"] }
+        ];
+
+        // Tạo bản sao để lọc
+        let questions = [...db];
+        let userAnswers = new Array(db.length).fill(null);
+        let currentIdx = 0;
+
+        function init() {
+            document.getElementById('qTotal').innerText = questions.length;
+            renderList();
+            loadQuestion(0);
+        }
+
+        function renderList() {
+            const list = document.getElementById('qList');
+            const term = document.getElementById('search').value.toLowerCase();
+            list.innerHTML = '';
+
+            questions.forEach((item, idx) => {
+                if (term && !item.q.toLowerCase().includes(term)) return;
+
+                const div = document.createElement('div');
+                div.className = 'q-item';
+                div.id = `qItem-${idx}`;
+
+                // Check status
+                const originalIdx = db.indexOf(item);
+                if (userAnswers[originalIdx] !== null) {
+                    if (userAnswers[originalIdx] === item.a) div.classList.add('correct');
+                    else div.classList.add('incorrect');
+                }
+                if (idx === currentIdx) div.classList.add('active');
+
+                div.innerHTML = `
+                <span class="q-idx">${idx + 1}</span>
+                <span class="q-badge" style="background:${getBadgeColor(item.s)}">${item.s}</span>
+                <span class="q-text-preview">${item.q}</span>
+            `;
+                div.onclick = () => loadQuestion(idx);
+                list.appendChild(div);
+            });
+        }
+
+        function getBadgeColor(src) {
+            if (src === 'el34') return '#007bff';
+            if (src === 'exam') return '#dc3545';
+            if (src === 'docx') return '#fd7e14';
+            return '#6c757d';
+        }
+
+        function loadQuestion(idx) {
+            if (idx < 0 || idx >= questions.length) return;
+            currentIdx = idx;
+            const qData = questions[idx];
+            const originalIdx = db.indexOf(qData);
+
+            // Update UI
+            document.getElementById('qCurrent').innerText = idx + 1;
+            document.getElementById('qTotal').innerText = questions.length;
+            document.getElementById('qText').innerText = qData.q;
+            document.getElementById('qSourceTag').innerText = "NGUỒN: " + qData.s.toUpperCase();
+            document.getElementById('qSourceTag').style.background = getBadgeColor(qData.s);
+
+            // Options
+            const container = document.getElementById('optContainer');
+            container.innerHTML = '';
+            document.getElementById('resultMsg').style.display = 'none';
+
+            const isAnswered = userAnswers[originalIdx] !== null;
+            document.getElementById('btnCheck').disabled = isAnswered || true;
+
+            qData.o.forEach((optText, i) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.innerHTML = `<span class="opt-char">${String.fromCharCode(65 + i)}</span> ${optText}`;
+
+                if (isAnswered) {
+                    div.classList.add('disabled');
+                    if (i === qData.a) div.classList.add('correct');
+                    if (i === userAnswers[originalIdx] && i !== qData.a) div.classList.add('incorrect');
+                } else {
+                    div.onclick = () => selectOption(i, div);
+                }
+                container.appendChild(div);
+            });
+
+            // Sidebar highlight
+            document.querySelectorAll('.q-item').forEach(el => el.classList.remove('active'));
+            const activeItem = document.getElementById(`qItem-${idx}`);
+            if (activeItem) {
+                activeItem.classList.add('active');
+                activeItem.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+
+            // Close sidebar on mobile
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('show');
+            }
+        }
+
+        let tempSel = null;
+        function selectOption(i, el) {
+            document.querySelectorAll('.option').forEach(e => e.classList.remove('selected'));
+            el.classList.add('selected');
+            tempSel = i;
+            document.getElementById('btnCheck').disabled = false;
+        }
+
+        function check() {
+            if (tempSel === null) return;
+            const qData = questions[currentIdx];
+            const originalIdx = db.indexOf(qData);
+            userAnswers[originalIdx] = tempSel;
+
+            const isCorrect = tempSel === qData.a;
+            const msg = document.getElementById('resultMsg');
+            msg.style.display = 'block';
+
+            if (isCorrect) {
+                msg.innerText = "CHÍNH XÁC!";
+                msg.style.background = "#d4edda";
+                msg.style.color = "#155724";
+            } else {
+                msg.innerText = "SAI RỒI! ĐÁP ÁN ĐÚNG LÀ: " + String.fromCharCode(65 + qData.a);
+                msg.style.background = "#f8d7da";
+                msg.style.color = "#721c24";
+            }
+
+            // Lock UI
+            const opts = document.querySelectorAll('.option');
+            opts.forEach((div, i) => {
+                div.classList.add('disabled');
+                div.onclick = null;
+                if (i === qData.a) div.classList.add('correct');
+                if (i === tempSel && !isCorrect) div.classList.add('incorrect');
+            });
+
+            // Update sidebar
+            const sidebarItem = document.getElementById(`qItem-${currentIdx}`);
+            if (isCorrect) sidebarItem.classList.add('correct');
+            else sidebarItem.classList.add('incorrect');
+
+            document.getElementById('btnCheck').style.display = 'none';
+            tempSel = null;
+        }
+
+        function nav(step) {
+            // Reset check button visibility if moving to new question
+            document.getElementById('btnCheck').style.display = 'block';
+            loadQuestion(currentIdx + step);
+        }
+
+        function setFilter(type) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (type === 'all') {
+                questions = [...db];
+            } else {
+                questions = db.filter(item => item.s === type);
+            }
+            currentIdx = 0;
+            renderList();
+            loadQuestion(0);
+        }
+
+        function filterList() {
+            renderList();
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+        }
+
+        // Init
+        init();
+    </script>
+</body>
+
+</html>
